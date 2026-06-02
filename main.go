@@ -27,13 +27,17 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 	if fs.NArg() == 0 {
 		fs.Usage()
-		return fmt.Errorf("at least one integer is required")
+		return ErrNoValues
 	}
 	values, err := parseInts(fs.Args())
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(stdout, "read %d integers\n", len(values))
+	res, err := Solve(values)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(stdout, "gcd: %d\nlcm: %d\n", res.GCD, res.LCM)
 	return nil
 }
 

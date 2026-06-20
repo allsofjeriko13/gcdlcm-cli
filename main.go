@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -18,8 +19,9 @@ func main() {
 func run(args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("gcdlcm", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	asJSON := fs.Bool("json", false, "print a JSON object instead of two plain lines")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: gcdlcm int [int ...]")
+		fmt.Fprintln(stderr, "usage: gcdlcm [-json] int [int ...]")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -36,6 +38,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 	res, err := Solve(values)
 	if err != nil {
 		return err
+	}
+	if *asJSON {
+		return json.NewEncoder(stdout).Encode(res)
 	}
 	fmt.Fprintf(stdout, "gcd: %d\nlcm: %d\n", res.GCD, res.LCM)
 	return nil
